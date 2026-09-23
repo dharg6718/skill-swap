@@ -13,9 +13,16 @@
     "start": "cd server && npm start"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.5.1",
+    "@capacitor/core": "^8.5.1",
     "concurrently": "^8.2.2"
   },
-  "keywords": ["mern", "skillswap", "peer-to-peer", "skill-exchange"],
+  "keywords": [
+    "mern",
+    "skillswap",
+    "peer-to-peer",
+    "skill-exchange"
+  ],
   "author": "",
   "license": "ISC"
 }

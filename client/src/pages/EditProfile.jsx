@@ -124,7 +124,8 @@ const EditProfile = () => {
         toast.error(res.message || 'Failed to update profile');
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Error updating profile');
+      const validationMessage = err.response?.data?.errors?.[0];
+      toast.error(validationMessage || err.response?.data?.message || 'Error updating profile');
     } finally {
       setLoading(false);
     }

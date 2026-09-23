@@ -21,6 +21,8 @@ const notificationRoutes = require('./routes/notifications');
 const dashboardRoutes = require('./routes/dashboard');
 const adminRoutes = require('./routes/admin');
 const chatRoutes = require('./routes/chat');
+const learningRoutes = require('./routes/learning');
+const assessmentRoutes = require('./routes/assessments');
 
 const app = express();
 
@@ -31,9 +33,20 @@ app.use(express.urlencoded({ extended: true }));
 // Security headers
 app.use(helmet());
 
-// Enable CORS
+// Enable CORS for the browser client and Capacitor's Android WebView.
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'capacitor://localhost',
+  'http://localhost'
+].filter(Boolean);
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error('Origin not allowed by CORS'));
+  },
   credentials: true
 }));
 
@@ -61,6 +74,8 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/learning', learningRoutes);
+app.use('/api/assessments', assessmentRoutes);
 
 // 404 handler
 app.use((req, res, next) => {

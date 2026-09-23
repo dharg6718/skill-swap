@@ -7,7 +7,7 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 import SkillBadge from '../components/common/SkillBadge';
 import StarRating from '../components/common/StarRating';
 import SwapRequestModal from '../components/modals/SwapRequestModal';
-import { MapPin, Calendar, Edit, MessageSquare } from 'lucide-react';
+import { MapPin, Calendar, Edit, MessageSquare, ShieldCheck } from 'lucide-react';
 import { formatDate } from '../utils/formatDate';
 
 const Profile = () => {
@@ -94,9 +94,22 @@ const Profile = () => {
           <h2 className="text-lg font-bold text-gray-900 mb-4 border-b pb-2">Skills I Know</h2>
           <div className="flex flex-wrap gap-2">
             {user.skillsKnown?.length > 0 ? (
-              user.skillsKnown.map(skill => <SkillBadge key={skill._id} skill={skill} />)
+              user.skillsKnown.map(skill => {
+                const verification = user.verifiedSkills?.find((item) => String(item.skill?._id || item.skill) === String(skill._id));
+                return (
+                  <div key={skill._id} className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 pl-1.5 pr-2 py-1">
+                    <SkillBadge skill={skill} />
+                    {verification?.verified && <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700"><ShieldCheck size={13} /> Verified</span>}
+                    {isOwnProfile && <Link to={`/skillproof?skill=${skill._id}`} className="ml-1 text-[10px] font-bold text-indigo-600 hover:text-indigo-800">{verification ? 'Retake' : 'Verify'}</Link>}
+                  </div>
+                );
+              })
             ) : (
-              <p className="text-gray-500 text-sm">No skills added yet.</p>
+              <div className="w-full rounded-xl border border-dashed border-indigo-200 bg-indigo-50/50 p-4">
+                <p className="text-sm font-semibold text-indigo-900">Add a skill to unlock SkillProof</p>
+                <p className="mt-1 text-xs text-indigo-700">Choose skills you can teach, then verify your knowledge with an AI-generated assessment.</p>
+                {isOwnProfile && <Link to="/profile/edit" className="mt-3 inline-flex items-center text-xs font-bold text-indigo-700 hover:text-indigo-900">Add known skills <ShieldCheck size={14} className="ml-1" /></Link>}
+              </div>
             )}
           </div>
         </div>

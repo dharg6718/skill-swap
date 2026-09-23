@@ -1,9 +1,10 @@
 import axios from 'axios';
+import { Capacitor } from '@capacitor/core';
 
 const configuredApiUrl = import.meta.env.VITE_API_URL;
 const isLocalApiUrl = configuredApiUrl?.includes('localhost') || configuredApiUrl?.includes('127.0.0.1');
-const apiBaseUrl = import.meta.env.PROD && isLocalApiUrl
-  ? '/api'
+const apiBaseUrl = Capacitor.isNativePlatform()
+  ? (configuredApiUrl && !isLocalApiUrl ? configuredApiUrl : 'http://127.0.0.1:5000/api')
   : configuredApiUrl || '/api';
 
 const api = axios.create({

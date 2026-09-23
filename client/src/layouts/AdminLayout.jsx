@@ -14,22 +14,22 @@ const AdminLayout = () => {
   ];
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
-      <aside className="w-64 bg-indigo-800 text-white flex flex-col">
+    <div className="admin-app flex min-h-screen flex-col bg-gray-100 lg:flex-row">
+      <aside className="w-full bg-indigo-800 text-white flex flex-col lg:w-64">
         <div className="p-6 border-b border-indigo-700">
           <h2 className="text-2xl font-bold flex items-center gap-2">
             SkillSwap <span className="text-sm font-normal bg-indigo-600 px-2 py-1 rounded">Admin</span>
           </h2>
         </div>
-        <nav className="flex-1 py-4">
-          <ul className="space-y-1">
+        <nav className="flex-1 overflow-x-auto py-2 lg:py-4">
+          <ul className="flex gap-1 px-2 lg:block lg:space-y-1 lg:px-0">
             {links.map((link) => (
               <li key={link.to}>
                 <NavLink
                   to={link.to}
                   end={link.to === '/admin'}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-6 py-3 transition-colors ${
+                    `flex shrink-0 items-center gap-3 px-4 py-3 transition-colors lg:px-6 ${
                       isActive ? 'bg-indigo-900 border-l-4 border-indigo-400' : 'hover:bg-indigo-700'
                     }`
                   }
@@ -52,7 +52,7 @@ const AdminLayout = () => {
           </button>
         </div>
       </aside>
-      <main className="flex-1 overflow-auto p-8">
+      <main className="flex-1 overflow-auto p-4 lg:p-8">
         <Outlet />
       </main>
     </div>

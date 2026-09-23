@@ -18,6 +18,8 @@ import Sessions from '../pages/Sessions';
 import Reviews from '../pages/Reviews';
 import Notifications from '../pages/Notifications';
 import Chat from '../pages/Chat';
+import SkillGapAnalyzer from '../pages/SkillGapAnalyzer';
+import SkillProof from '../pages/SkillProof';
 import NotFound from '../pages/NotFound';
 
 import AdminDashboard from '../pages/admin/AdminDashboard';
@@ -50,6 +52,9 @@ const AppRoutes = () => {
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/chat" element={<Chat />} />
+          <Route path="/analyzer" element={<SkillGapAnalyzer />} />
+          <Route path="/skillproof" element={<SkillProof />} />
+          <Route path="/skillproof/:id" element={<SkillProof />} />
         </Route>
       </Route>
 

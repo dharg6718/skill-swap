@@ -48,6 +48,41 @@ const userSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Skill'
   }],
+  verifiedSkills: [{
+    skill: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Skill',
+      required: true
+    },
+    score: {
+      type: Number,
+      min: 0,
+      max: 100,
+      required: true
+    },
+    verified: {
+      type: Boolean,
+      default: false
+    },
+    verifiedAt: {
+      type: Date
+    }
+  }],
+  availability: {
+    days: {
+      type: [String],
+      enum: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
+      default: []
+    },
+    startTime: {
+      type: String,
+      default: ''
+    },
+    endTime: {
+      type: String,
+      default: ''
+    }
+  },
   role: {
     type: String,
     enum: ['user', 'admin'],

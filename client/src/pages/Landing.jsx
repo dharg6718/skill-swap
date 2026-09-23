@@ -10,7 +10,7 @@ const Landing = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="native-landing min-h-screen bg-white">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-white border-b border-gray-200">
         <nav className="flex items-center justify-between px-6 py-4 lg:px-12" aria-label="Global">
@@ -35,7 +35,7 @@ const Landing = () => {
       </header>
 
       {/* Hero section */}
-      <div className="relative pt-20 pb-24 sm:pt-28 sm:pb-32 lg:pt-36 lg:pb-40 overflow-hidden">
+      <div className="native-landing-hero relative pt-20 pb-24 sm:pt-28 sm:pb-32 lg:pt-36 lg:pb-40 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-indigo-50 via-white to-blue-50"></div>
         <div className="relative mx-auto max-w-7xl px-6 lg:px-12">
           <div className="mx-auto max-w-3xl text-center">

@@ -27,6 +27,8 @@ const Login = () => {
       const errors = err.response?.data?.errors;
       if (Array.isArray(errors) && errors.length > 0) {
         toast.error(errors.join(', '));
+      } else if (!err.response) {
+        toast.error('Cannot reach the server. Start the API and reconnect the phone.');
       } else {
         toast.error(err.response?.data?.message || 'Login failed. Please check your email and password.');
       }

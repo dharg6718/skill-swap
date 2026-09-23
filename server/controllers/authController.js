@@ -24,7 +24,7 @@ exports.register = async (req, res, next) => {
       password
     });
 
-    user = await User.findById(user._id).populate('skillsKnown').populate('skillsWanted');
+    user = await User.findById(user._id).populate('skillsKnown').populate('skillsWanted').populate('verifiedSkills.skill');
     const token = generateToken(user._id);
 
     return successResponse(res, 'User registered successfully', { user, token }, 201);
@@ -37,7 +37,7 @@ exports.login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email }).select('+password').populate('skillsKnown').populate('skillsWanted');
+    const user = await User.findOne({ email }).select('+password').populate('skillsKnown').populate('skillsWanted').populate('verifiedSkills.skill');
     if (!user) {
       return next(new AppError('Invalid credentials', 401));
     }
@@ -65,7 +65,8 @@ exports.getMe = async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id)
       .populate('skillsKnown')
-      .populate('skillsWanted');
+      .populate('skillsWanted')
+      .populate('verifiedSkills.skill');
       
     return successResponse(res, 'User data retrieved', { user });
   } catch (error) {

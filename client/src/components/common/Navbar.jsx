@@ -1,8 +1,9 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { Repeat2, Menu, X, LayoutDashboard, Compass, Sparkles, Send, CalendarDays, Bell, ChevronDown, Settings, ShieldCheck, LogOut, User, Bot } from 'lucide-react';
+import { Repeat2, LayoutDashboard, Compass, Sparkles, Send, CalendarDays, Bell, ChevronDown, Settings, ShieldCheck, LogOut, User, Bot, Menu, X } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { getUnreadCount } from '../../services/notificationService';
+import { Capacitor } from '@capacitor/core';
 
 const NAV_LINKS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -10,6 +11,8 @@ const NAV_LINKS = [
   { to: '/matches', label: 'Matches', icon: Sparkles },
   { to: '/requests', label: 'Requests', icon: Send },
   { to: '/sessions', label: 'Sessions', icon: CalendarDays },
+  { to: '/skillproof', label: 'SkillProof', icon: ShieldCheck },
+  { to: '/analyzer', label: 'Analyzer', icon: Bot },
   { to: '/chat', label: 'Coach', icon: Bot },
 ];
 
@@ -21,6 +24,7 @@ const Navbar = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const profileRef = useRef(null);
+  const isNativeApp = Capacitor.isNativePlatform();
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -51,6 +55,7 @@ const Navbar = () => {
 
   const handleLogout = () => {
     logout();
+    setIsMenuOpen(false);
     setIsProfileOpen(false);
     navigate('/');
   };
@@ -58,11 +63,11 @@ const Navbar = () => {
   return (
     <nav className="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="flex justify-between h-16 items-center">
+        <div className="flex justify-between h-14 lg:h-16 items-center">
           {/* Logo */}
           <div className="flex items-center gap-8">
             <Link to={user ? '/dashboard' : '/'} className="flex items-center gap-2.5 group">
-              <div className="h-9 w-9 gradient-primary rounded-lg flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
+              <div className="h-9 w-9 gradient-primary rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
                 <Repeat2 size={20} className="text-white" />
               </div>
               <span className="text-xl font-extrabold tracking-tight text-gray-900 hidden sm:block">
@@ -95,6 +100,15 @@ const Navbar = () => {
           <div className="flex items-center gap-2">
             {user ? (
               <>
+                <button
+                  type="button"
+                  onClick={() => setIsMenuOpen(!isMenuOpen)}
+                  className="md:hidden rounded-xl p-2.5 text-gray-500 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                  aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                  aria-expanded={isMenuOpen}
+                >
+                  {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+                </button>
                 {/* Notification Bell */}
                 <Link
                   to="/notifications"
@@ -163,13 +177,6 @@ const Navbar = () => {
                   )}
                 </div>
 
-                {/* Mobile Hamburger */}
-                <button
-                  onClick={() => setIsMenuOpen(!isMenuOpen)}
-                  className="md:hidden p-2 rounded-lg text-gray-500 hover:text-indigo-600 hover:bg-gray-100 transition-all"
-                >
-                  {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
-                </button>
               </>
             ) : (
               <div className="flex items-center gap-2">
@@ -185,34 +192,35 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
-      {isMenuOpen && user && (
-        <div className="md:hidden border-t border-gray-100 bg-white animate-slideDown">
-          <div className="px-4 pt-2 pb-4 space-y-1">
+      {user && isMenuOpen && !isNativeApp && (
+        <div className="md:hidden border-t border-slate-100 bg-white px-4 py-3 shadow-lg animate-slideDown">
+          <div className="grid grid-cols-2 gap-1">
             {NAV_LINKS.map(({ to, label, icon: Icon }) => (
               <Link
                 key={to}
                 to={to}
                 onClick={() => setIsMenuOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
-                  isActive(to)
-                    ? 'bg-indigo-50 text-indigo-700 font-semibold'
-                    : 'text-gray-600 hover:bg-gray-50 hover:text-indigo-600'
-                }`}
+                className={`flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition-colors ${isActive(to) ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600'}`}
               >
-                <Icon size={17} />
-                {label}
+                <Icon size={16} /> {label}
               </Link>
             ))}
-            <div className="border-t border-gray-100 pt-2 mt-2">
-              <button
-                onClick={() => { handleLogout(); setIsMenuOpen(false); }}
-                className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-all"
-              >
-                <LogOut size={17} /> Sign Out
-              </button>
-            </div>
           </div>
+        </div>
+      )}
+
+      {user && isNativeApp && (
+        <div className="mobile-bottom-nav lg:hidden">
+          {NAV_LINKS.slice(0, 5).map(({ to, label, icon: Icon }) => (
+            <Link key={to} to={to} className={`mobile-nav-item ${isActive(to) ? 'active' : ''}`}>
+              <Icon size={21} strokeWidth={isActive(to) ? 2.5 : 2} />
+              <span>{label === 'Dashboard' ? 'Home' : label}</span>
+            </Link>
+          ))}
+          <Link to="/profile" className={`mobile-nav-item ${isActive('/profile') ? 'active' : ''}`}>
+            <User size={21} strokeWidth={isActive('/profile') ? 2.5 : 2} />
+            <span>Profile</span>
+          </Link>
         </div>
       )}
     </nav>

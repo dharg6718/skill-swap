@@ -213,7 +213,7 @@ const Matches = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredMatches.map((m) => (
             <MatchCard
-              key={m.user?._id || Math.random()}
+              key={m.user?._id || `${m.matchScore}-${m.user?.name}`}
               match={m}
               onSendRequest={handleSendRequest}
             />

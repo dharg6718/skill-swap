@@ -76,6 +76,7 @@ exports.getUsers = async (req, res, next) => {
     const users = await User.find(query)
       .populate('skillsKnown')
       .populate('skillsWanted')
+      .populate('verifiedSkills.skill')
       .sort('-rating -createdAt')
       .skip(startIndex)
       .limit(limit)
@@ -117,7 +118,7 @@ exports.updateUser = async (req, res, next) => {
       return next(new AppError('Not authorized to update this user', 403));
     }
 
-    const { name, bio, location, avatar, skillsKnown, skillsWanted } = req.body;
+    const { name, bio, location, avatar, skillsKnown, skillsWanted, availability } = req.body;
     const updateData = {};
     if (name) updateData.name = name;
     if (bio !== undefined) updateData.bio = bio;
@@ -125,11 +126,12 @@ exports.updateUser = async (req, res, next) => {
     if (avatar !== undefined) updateData.avatar = avatar;
     if (skillsKnown) updateData.skillsKnown = skillsKnown;
     if (skillsWanted) updateData.skillsWanted = skillsWanted;
+    if (availability !== undefined) updateData.availability = availability;
 
     const user = await User.findByIdAndUpdate(req.params.id, updateData, {
       new: true,
       runValidators: true
-    }).populate('skillsKnown').populate('skillsWanted');
+    }).populate('skillsKnown').populate('skillsWanted').populate('verifiedSkills.skill');
 
     if (!user) {
       return next(new AppError('User not found', 404));

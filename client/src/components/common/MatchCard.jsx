@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import SkillBadge from './SkillBadge';
 import StarRating from './StarRating';
-import { MapPin, Sparkles, Send, User } from 'lucide-react';
+import { MapPin, Sparkles, Send, User, ShieldCheck } from 'lucide-react';
 
 const MatchCard = ({ match, onSendRequest }) => {
   const { user } = match;
@@ -52,6 +52,11 @@ const MatchCard = ({ match, onSendRequest }) => {
               <h3 className="font-bold text-lg text-gray-900 leading-tight">
                 {user.name}
               </h3>
+              {user.verifiedSkills?.some((item) => item.verified) && (
+                <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                  <ShieldCheck size={13} /> Verified skills
+                </span>
+              )}
               {user.location && (
                 <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                   <MapPin className="w-3.5 h-3.5 text-gray-400" /> {user.location}

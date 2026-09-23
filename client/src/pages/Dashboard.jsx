@@ -1,11 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { getDashboardStats } from '../services/dashboardService';
 import { getMatches } from '../services/matchService';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { 
-  Users, Send, CalendarDays, Star, TrendingUp, ArrowRight, Sparkles, 
+  Users, Send, CalendarDays, Star, TrendingUp, ArrowRight, Sparkles,
   Clock, CheckCircle2, XCircle, Bell, BookOpen, ChevronRight, Zap,
   Award, Activity, Compass
 } from 'lucide-react';
@@ -55,10 +55,10 @@ const StatCard = ({ icon: Icon, label, value, change, color = 'indigo', link }) 
 
 const Dashboard = () => {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [stats, setStats] = useState(null);
   const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [chartRange, setChartRange] = useState('6m');
 
   useEffect(() => {
     const load = async () => {
@@ -97,6 +97,8 @@ const Dashboard = () => {
   );
 
   const chartData = stats?.sessionTimeline || [];
+  const visibleChartData = chartRange === '3m' ? chartData.slice(-3) : chartData;
+  const upcomingSessions = stats?.upcomingSessions || [];
   const statusColor = { pending: 'yellow', accepted: 'green', rejected: 'red', cancelled: 'gray' };
   const statusIcon = { pending: Clock, accepted: CheckCircle2, rejected: XCircle, cancelled: XCircle };
 
@@ -133,17 +135,42 @@ const Dashboard = () => {
         <StatCard icon={Star} label="Rating" value={stats?.avgRating ? stats.avgRating.toFixed(1) : 'N/A'} color="yellow" />
       </div>
 
+      {/* Quick actions */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <Link to="/analyzer" className="group flex items-center gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:bg-indigo-50">
+          <div className="h-10 w-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm"><Zap size={18} /></div>
+          <div className="min-w-0 flex-1"><p className="text-xs font-semibold uppercase tracking-wide text-indigo-500">Plan your growth</p><p className="text-sm font-bold text-slate-900">Run a skill gap analysis</p></div>
+          <ArrowRight size={16} className="text-indigo-400 transition-transform group-hover:translate-x-1" />
+        </Link>
+        <Link to="/sessions" className="group flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4 transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:bg-emerald-50">
+          <div className="h-10 w-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm"><CalendarDays size={18} /></div>
+          <div className="min-w-0 flex-1"><p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">Stay on track</p><p className="text-sm font-bold text-slate-900">{upcomingSessions.length ? `${upcomingSessions.length} session${upcomingSessions.length > 1 ? 's' : ''} coming up` : 'Schedule a learning session'}</p></div>
+          <ArrowRight size={16} className="text-emerald-400 transition-transform group-hover:translate-x-1" />
+        </Link>
+        <Link to="/notifications" className="group flex items-center gap-3 rounded-2xl border border-amber-100 bg-amber-50/70 p-4 transition-all hover:-translate-y-0.5 hover:border-amber-200 hover:bg-amber-50">
+          <div className="h-10 w-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm"><Bell size={18} /></div>
+          <div className="min-w-0 flex-1"><p className="text-xs font-semibold uppercase tracking-wide text-amber-600">Keep in touch</p><p className="text-sm font-bold text-slate-900">{stats?.recentNotifications?.length ? 'Review your latest updates' : 'Check your notifications'}</p></div>
+          <ArrowRight size={16} className="text-amber-400 transition-transform group-hover:translate-x-1" />
+        </Link>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Sessions Chart */}
         <div className="lg:col-span-2 card p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-bold text-gray-900">Session Activity</h2>
-            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-lg">Last 6 months</span>
+            <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1" role="group" aria-label="Chart range">
+              {['3m', '6m'].map(range => (
+                <button key={range} type="button" onClick={() => setChartRange(range)} className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${chartRange === range ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+                  {range === '3m' ? '3 months' : '6 months'}
+                </button>
+              ))}
+            </div>
           </div>
-          {chartData.length > 0 ? (
+          {visibleChartData.length > 0 ? (
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData}>
+                <AreaChart data={visibleChartData}>
                   <defs>
                     <linearGradient id="sessionGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.15} />
@@ -202,6 +229,44 @@ const Dashboard = () => {
             </Link>
           )}
         </div>
+      </div>
+
+      {/* Upcoming learning */}
+      <div className="card p-5">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-500">Your learning queue</p>
+            <h2 className="font-bold text-gray-900 mt-1">Upcoming sessions</h2>
+          </div>
+          <Link to="/sessions" className="text-sm text-indigo-600 font-medium hover:text-indigo-700 flex items-center gap-1">View schedule <ChevronRight size={14} /></Link>
+        </div>
+        {upcomingSessions.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {upcomingSessions.slice(0, 4).map(session => {
+              const otherPerson = session.mentor?._id === user?._id ? session.learner : session.mentor;
+              return (
+                <Link key={session._id} to="/sessions" className="group flex items-center gap-3 rounded-xl border border-slate-100 p-3 transition-all hover:border-indigo-200 hover:bg-indigo-50/40">
+                  <div className="flex h-11 w-11 flex-col items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+                    <CalendarDays size={16} />
+                    <span className="mt-0.5 text-[10px] font-bold">{new Date(session.scheduledAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-slate-900">{session.skill?.name || 'Learning session'}</p>
+                    <p className="truncate text-xs text-slate-500">with {otherPerson?.name || 'your peer'} · {formatDateTime(session.scheduledAt)}</p>
+                  </div>
+                  <ChevronRight size={16} className="text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-indigo-500" />
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-5 py-8 text-center">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-white text-indigo-500 shadow-sm"><BookOpen size={19} /></div>
+            <p className="text-sm font-semibold text-slate-800">Your next session starts here</p>
+            <p className="mt-1 max-w-sm text-xs text-slate-500">Find a peer with complementary skills and turn your next match into a real learning plan.</p>
+            <Link to="/matches" className="mt-4 btn-primary px-4 py-2 text-xs">Find a learning partner <ArrowRight size={14} /></Link>
+          </div>
+        )}
       </div>
 
       {/* Top Matches */}
