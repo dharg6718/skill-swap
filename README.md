@@ -318,6 +318,22 @@ cd client
 npm run dev
 ```
 
+### Build the Android App
+Install the project dependencies and ensure the Android SDK and Java 21 are available. Then, from the `client` directory, build the web app and sync its assets into the native Android project:
+
+```bash
+npm run build
+npx cap sync android
+```
+
+From `client/android`, build a debug APK on Windows with:
+
+```powershell
+.\gradlew.bat assembleDebug
+```
+
+The APK is generated at `client/android/app/build/outputs/apk/debug/app-debug.apk`. Build outputs and synced web assets are generated locally and are not committed.
+
 ---
 
 ## 11. How to Explain This Project in an Interview
