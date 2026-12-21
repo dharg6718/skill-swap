@@ -68,6 +68,23 @@ const userSchema = new mongoose.Schema({
       type: Date
     }
   }],
+  availableCredits: {
+    type: Number,
+    min: 0,
+    default: 0,
+    select: false
+  },
+  reservedCredits: {
+    type: Number,
+    min: 0,
+    default: 0,
+    select: false
+  },
+  starterCreditGranted: {
+    type: Boolean,
+    default: false,
+    select: false
+  },
   availability: {
     days: {
       type: [String],
@@ -119,6 +136,9 @@ userSchema.methods.comparePassword = async function(candidatePassword) {
 userSchema.methods.toJSON = function() {
   const obj = this.toObject();
   delete obj.password;
+  delete obj.availableCredits;
+  delete obj.reservedCredits;
+  delete obj.starterCreditGranted;
   return obj;
 };
 

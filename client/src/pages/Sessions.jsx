@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getSessions, updateSession } from '../services/sessionService';
+import { getSessions, updateSession, confirmSessionCompletion } from '../services/sessionService';
 import { useAuth } from '../hooks/useAuth';
 import { usePagination } from '../hooks/usePagination';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -59,6 +59,18 @@ const Sessions = () => {
     }
   };
 
+  const handleCreditCompletion = async (session) => {
+    try {
+      const response = await confirmSessionCompletion(session._id);
+      toast.success(response.data.status === 'completed'
+        ? 'Both participants confirmed. The credit was transferred.'
+        : 'Completion confirmed. Waiting for the other participant.');
+      fetchSessions();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Unable to confirm session completion');
+    }
+  };
+
   return (
     <div className="space-y-7 max-w-5xl mx-auto animate-fadeIn">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -87,7 +99,12 @@ const Sessions = () => {
             const isMentor = session.mentor._id === user._id;
             const partner = isMentor ? session.learner : session.mentor;
             const role = isMentor ? 'Teaching' : 'Learning';
-            const isPast = new Date(session.scheduledAt) < new Date();
+            const isCreditBooking = session.bookingType === 'credit';
+            const duration = session.duration || session.durationMinutes || 60;
+            const sessionEnded = Date.now() >= new Date(session.scheduledAt).getTime() + duration * 60 * 1000;
+            const participantConfirmed = isMentor ? session.mentorConfirmedAt : session.learnerConfirmedAt;
+            const partnerConfirmed = isMentor ? session.learnerConfirmedAt : session.mentorConfirmedAt;
+            const anyParticipantConfirmed = session.mentorConfirmedAt || session.learnerConfirmedAt;
 
             return (
               <div key={session._id} className="card p-5 sm:p-6 flex flex-col md:flex-row gap-6 hover:border-indigo-200 transition-colors">
@@ -104,11 +121,18 @@ const Sessions = () => {
                     <span className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
                       {role}
                     </span>
+                    <span className={`px-2.5 py-0.5 text-xs font-medium rounded-full border ${
+                      isCreditBooking
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                        : 'bg-slate-50 text-slate-600 border-slate-200'
+                    }`}>
+                      {isCreditBooking ? `Credit booking · ${session.creditCost || 1} credit` : 'Direct swap'}
+                    </span>
                   </div>
                   
                   <div className="text-sm text-gray-600 space-y-2 mt-4">
                     <p className="flex items-center gap-2"><Clock size={16} className="text-teal-600" /> 
-                      {formatDateTime(session.scheduledAt)} ({session.durationMinutes} mins)
+                      {formatDateTime(session.scheduledAt)} ({duration} mins)
                     </p>
                     <p className="flex items-center gap-2">
                       <div className="h-5 w-5 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-600">
@@ -135,15 +159,41 @@ const Sessions = () => {
                   {session.status === 'scheduled' && (
                     <>
                       {session.meetingLink && <a href={session.meetingLink} target="_blank" rel="noopener noreferrer" className="btn-primary w-full py-2"><Video size={15} /> Join</a>}
-                      <button onClick={() => { setSessionToEdit(session); setIsEditModalOpen(true); }} className="btn-secondary w-full py-2">
-                        Edit
-                      </button>
-                      <button onClick={() => handleStatusUpdate(session._id, 'completed')} className="btn-success w-full py-2">
-                        Mark Done
-                      </button>
-                      <button onClick={() => setSessionToCancel(session)} className="w-full px-4 py-2 bg-white border border-rose-200 text-rose-600 text-sm font-medium rounded-lg hover:bg-rose-50 transition-colors">
-                        Cancel
-                      </button>
+                      {(!isCreditBooking || !anyParticipantConfirmed) && (
+                        <button onClick={() => { setSessionToEdit(session); setIsEditModalOpen(true); }} className="btn-secondary w-full py-2">
+                          Edit
+                        </button>
+                      )}
+                      {isCreditBooking ? (
+                        <>
+                          <button
+                            onClick={() => handleCreditCompletion(session)}
+                            disabled={!sessionEnded || !!participantConfirmed}
+                            className="btn-success w-full py-2 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {participantConfirmed ? 'You confirmed' : 'Confirm completion'}
+                          </button>
+                          {anyParticipantConfirmed ? (
+                            <p className="text-center text-xs font-medium text-amber-700">
+                              {partnerConfirmed ? 'Your confirmation will complete the session.' : 'Waiting for the other participant.'}
+                            </p>
+                          ) : (
+                            <button onClick={() => setSessionToCancel(session)} className="w-full rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50">
+                              Cancel and return credit
+                            </button>
+                          )}
+                          {!sessionEnded && <p className="text-center text-xs text-gray-500">Completion confirmation is available after the session ends.</p>}
+                        </>
+                      ) : (
+                        <>
+                          <button onClick={() => handleStatusUpdate(session._id, 'completed')} className="btn-success w-full py-2">
+                            Mark Done
+                          </button>
+                          <button onClick={() => setSessionToCancel(session)} className="w-full px-4 py-2 bg-white border border-rose-200 text-rose-600 text-sm font-medium rounded-lg hover:bg-rose-50 transition-colors">
+                            Cancel
+                          </button>
+                        </>
+                      )}
                     </>
                   )}
                   {session.status === 'completed' && (

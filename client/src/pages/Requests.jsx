@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { getRequests, updateRequest } from '../services/requestService';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -204,6 +205,7 @@ const Requests = () => {
           {requests.map((req) => {
             const isIncoming = req.receiver?._id === user._id;
             const peer = isIncoming ? req.sender : req.receiver;
+            const isCreditBooking = req.bookingType === 'credit';
 
             return (
               <div
@@ -220,28 +222,54 @@ const Requests = () => {
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-bold text-gray-900 text-base">{peer?.name || 'User'}</h3>
                       <span className="text-xs text-gray-400">• {timeAgo(req.createdAt)}</span>
+                      <span className={`rounded-full border px-2.5 py-1 text-xs font-bold ${
+                        isCreditBooking
+                          ? 'border-amber-200 bg-amber-50 text-amber-800'
+                          : 'border-indigo-100 bg-indigo-50 text-indigo-700'
+                      }`}>
+                        {isCreditBooking ? 'Credit booking' : 'Direct swap'}
+                      </span>
                       {getStatusBadge(req.status)}
                     </div>
 
                     {/* Offered / Requested Skills */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                      <div className="bg-gray-50 p-2.5 rounded-xl border border-gray-100">
-                        <span className="text-gray-500 font-medium block text-[11px] mb-1">
-                          {isIncoming ? 'They will teach:' : 'You will teach:'}
-                        </span>
-                        <div className="font-bold text-gray-900 flex items-center gap-1.5">
-                          <SkillBadge skill={req.offeredSkill} size="sm" />
-                        </div>
-                      </div>
-
-                      <div className="bg-gray-50 p-2.5 rounded-xl border border-gray-100">
-                        <span className="text-gray-500 font-medium block text-[11px] mb-1">
-                          {isIncoming ? 'They want to learn:' : 'You want to learn:'}
-                        </span>
-                        <div className="font-bold text-gray-900 flex items-center gap-1.5">
-                          <SkillBadge skill={req.requestedSkill} size="sm" />
-                        </div>
-                      </div>
+                    <div className={`grid grid-cols-1 gap-2 text-xs ${isCreditBooking ? '' : 'sm:grid-cols-2'}`}>
+                      {isCreditBooking ? (
+                        <>
+                          <div className="rounded-xl border border-gray-100 bg-gray-50 p-2.5">
+                            <span className="mb-1 block text-[11px] font-medium text-gray-500">
+                              {isIncoming ? 'They want to learn:' : 'You want to learn:'}
+                            </span>
+                            <div className="flex items-center gap-1.5 font-bold text-gray-900">
+                              <SkillBadge skill={req.requestedSkill} size="sm" />
+                              <span>from {isIncoming ? 'you' : peer?.name}</span>
+                            </div>
+                          </div>
+                          <div className="rounded-xl border border-amber-100 bg-amber-50/60 p-2.5">
+                            <span className="mb-1 block text-[11px] font-medium text-amber-700">Session terms</span>
+                            <strong className="text-amber-900">30 minutes · 1 credit</strong>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="rounded-xl border border-gray-100 bg-gray-50 p-2.5">
+                            <span className="mb-1 block text-[11px] font-medium text-gray-500">
+                              {isIncoming ? 'They will teach:' : 'You will teach:'}
+                            </span>
+                            <div className="flex items-center gap-1.5 font-bold text-gray-900">
+                              <SkillBadge skill={req.offeredSkill} size="sm" />
+                            </div>
+                          </div>
+                          <div className="rounded-xl border border-gray-100 bg-gray-50 p-2.5">
+                            <span className="mb-1 block text-[11px] font-medium text-gray-500">
+                              {isIncoming ? 'They want to learn:' : 'You want to learn:'}
+                            </span>
+                            <div className="flex items-center gap-1.5 font-bold text-gray-900">
+                              <SkillBadge skill={req.requestedSkill} size="sm" />
+                            </div>
+                          </div>
+                        </>
+                      )}
                     </div>
 
                     {/* Message Preview */}
@@ -284,12 +312,20 @@ const Requests = () => {
                   )}
 
                   {/* Accepted Request Action -> Schedule Session */}
-                  {req.status === 'accepted' && (
+                  {req.status === 'accepted' && isCreditBooking && req.session && (
+                    <Link
+                      to="/sessions"
+                      className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm"
+                    >
+                      <Calendar className="w-3.5 h-3.5" /> View scheduled session
+                    </Link>
+                  )}
+                  {req.status === 'accepted' && (!isCreditBooking || !req.session) && (
                     <button
                       onClick={() => openScheduleSession(req)}
                       className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-sm"
                     >
-                      <Calendar className="w-3.5 h-3.5" /> Schedule Session
+                      <Calendar className="w-3.5 h-3.5" /> {isCreditBooking ? 'Schedule 30-min session' : 'Schedule Session'}
                     </button>
                   )}
 
@@ -340,6 +376,11 @@ const Requests = () => {
               </div>
 
               <div className="flex justify-between items-center py-1">
+                <span className="text-gray-500 font-medium">Booking type:</span>
+                <span className="font-bold text-gray-900">{selectedRequestDetail.bookingType === 'credit' ? '1 credit · 30 minutes' : 'Direct skill swap'}</span>
+              </div>
+
+              <div className="flex justify-between items-center py-1">
                 <span className="text-gray-500 font-medium">Sender:</span>
                 <span className="font-bold text-gray-900">{selectedRequestDetail.sender?.name}</span>
               </div>
@@ -351,7 +392,7 @@ const Requests = () => {
 
               <div className="flex justify-between items-center py-1">
                 <span className="text-gray-500 font-medium">Offered Skill:</span>
-                <span className="font-bold text-indigo-700">{selectedRequestDetail.offeredSkill?.name}</span>
+                <span className="font-bold text-indigo-700">{selectedRequestDetail.offeredSkill?.name || 'Not applicable for credit bookings'}</span>
               </div>
 
               <div className="flex justify-between items-center py-1">
@@ -363,6 +404,12 @@ const Requests = () => {
                 <span className="text-gray-500 font-medium">Created:</span>
                 <span className="text-gray-700">{formatDate(selectedRequestDetail.createdAt)}</span>
               </div>
+              {selectedRequestDetail.session && (
+                <div className="flex justify-between items-center py-1">
+                  <span className="text-gray-500 font-medium">Session:</span>
+                  <span className="font-bold text-indigo-700">{formatDate(selectedRequestDetail.session.scheduledAt)}</span>
+                </div>
+              )}
 
               {selectedRequestDetail.message && (
                 <div className="pt-2 border-t border-gray-100">

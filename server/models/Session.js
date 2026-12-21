@@ -21,6 +21,16 @@ const sessionSchema = new mongoose.Schema({
     ref: 'Skill',
     required: true
   },
+  bookingType: {
+    type: String,
+    enum: ['direct_swap', 'credit'],
+    default: 'direct_swap'
+  },
+  creditCost: {
+    type: Number,
+    min: 0,
+    default: 0
+  },
   scheduledAt: {
     type: Date,
     required: true
@@ -40,11 +50,22 @@ const sessionSchema = new mongoose.Schema({
     enum: ['scheduled', 'completed', 'cancelled'],
     default: 'scheduled'
   },
+  mentorConfirmedAt: {
+    type: Date
+  },
+  learnerConfirmedAt: {
+    type: Date
+  },
   notes: {
     type: String,
     maxlength: 1000,
     default: ''
   }
 }, { timestamps: true });
+
+sessionSchema.index(
+  { request: 1 },
+  { unique: true, partialFilterExpression: { bookingType: 'credit' } }
+);
 
 module.exports = mongoose.model('Session', sessionSchema);

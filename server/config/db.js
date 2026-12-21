@@ -43,9 +43,9 @@ const connectDB = async () => {
   // Fallback to Embedded MongoMemoryServer so the app always works 100%
   try {
     console.log('⚡ Starting Embedded MongoDB Database (Zero-Configuration Fallback)...');
-    const { MongoMemoryServer } = require('mongodb-memory-server');
+    const { MongoMemoryReplSet } = require('mongodb-memory-server');
     if (!memoryServer) {
-      memoryServer = await MongoMemoryServer.create();
+      memoryServer = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     }
     const memoryUri = memoryServer.getUri();
     const conn = await mongoose.connect(memoryUri);

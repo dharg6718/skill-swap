@@ -23,6 +23,7 @@ const adminRoutes = require('./routes/admin');
 const chatRoutes = require('./routes/chat');
 const learningRoutes = require('./routes/learning');
 const assessmentRoutes = require('./routes/assessments');
+const creditRoutes = require('./routes/credits');
 
 const app = express();
 
@@ -76,6 +77,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/learning', learningRoutes);
 app.use('/api/assessments', assessmentRoutes);
+app.use('/api/credits', creditRoutes);
 
 // 404 handler
 app.use((req, res, next) => {

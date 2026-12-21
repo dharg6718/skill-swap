@@ -7,7 +7,7 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 import { 
   Users, Send, CalendarDays, Star, TrendingUp, ArrowRight, Sparkles,
   Clock, CheckCircle2, XCircle, Bell, BookOpen, ChevronRight, Zap,
-  Award, Activity, Compass
+  Award, Activity, Compass, Coins
 } from 'lucide-react';
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { formatDateTime, timeAgo } from '../utils/formatDate';
@@ -134,6 +134,61 @@ const Dashboard = () => {
         <StatCard icon={CalendarDays} label="Sessions" value={stats?.totalSessions} color="green" link="/sessions" />
         <StatCard icon={Star} label="Rating" value={stats?.avgRating ? stats.avgRating.toFixed(1) : 'N/A'} color="yellow" />
       </div>
+
+      <section className="card overflow-hidden">
+        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="flex items-center gap-2 text-sm font-bold text-gray-900"><Coins size={18} className="text-amber-500" /> Skill Credits</p>
+            <p className="mt-1 text-xs text-gray-500">Teach to earn credits, then use one for a 30-minute lesson.</p>
+            <div className="mt-4 flex gap-3">
+              <div className="min-w-32 rounded-xl bg-amber-50 px-4 py-3">
+                <p className="text-xs font-semibold uppercase text-amber-700">Available</p>
+                <p className="mt-1 text-2xl font-extrabold text-amber-900">{stats?.credits?.availableCredits ?? 0}</p>
+              </div>
+              <div className="min-w-32 rounded-xl bg-indigo-50 px-4 py-3">
+                <p className="text-xs font-semibold uppercase text-indigo-700">Reserved</p>
+                <p className="mt-1 text-2xl font-extrabold text-indigo-900">{stats?.credits?.reservedCredits ?? 0}</p>
+              </div>
+            </div>
+          </div>
+          <div className="w-full sm:max-w-md">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-gray-500">Recent credit activity</h3>
+            {stats?.credits?.transactions?.length ? (
+              <ul className="mt-2 divide-y divide-gray-100">
+                {stats.credits.transactions.slice(0, 5).map((transaction) => {
+                  const labels = {
+                    starter_grant: 'Starter credit',
+                    reservation: 'Credit reserved for a lesson',
+                    release: 'Reserved credit returned',
+                    transfer: transaction.direction === 'out' ? 'Credit spent on a lesson' : 'Credit earned from teaching'
+                  };
+                  const amount = transaction.type === 'reservation'
+                    ? `${transaction.amount} reserved`
+                    : transaction.direction === 'out'
+                      ? `−${transaction.amount}`
+                      : `+${transaction.amount}`;
+                  const detail = transaction.request?.requestedSkill?.name
+                    || transaction.session?.skill?.name
+                    || transaction.relatedUser?.name;
+                  return (
+                    <li key={transaction._id} className="flex items-center justify-between gap-3 py-2.5">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-gray-800">{labels[transaction.type] || 'Credit activity'}</p>
+                        <p className="truncate text-xs text-gray-500">{detail || timeAgo(transaction.createdAt)}</p>
+                      </div>
+                      <span className={`shrink-0 text-sm font-bold ${transaction.type === 'reservation' ? 'text-amber-700' : transaction.direction === 'out' ? 'text-rose-700' : 'text-emerald-700'}`}>
+                        {amount}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-gray-500">No credit activity yet.</p>
+            )}
+          </div>
+        </div>
+      </section>
 
       {/* Quick actions */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -318,7 +373,11 @@ const Dashboard = () => {
                   <Avatar name={req.sender?.name || '?'} size="sm" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 truncate">{req.sender?.name}</p>
-                    <p className="text-xs text-gray-500 truncate">wants to swap: {req.offeredSkill?.name} ↔ {req.requestedSkill?.name}</p>
+                    <p className="text-xs text-gray-500 truncate">
+                      {req.bookingType === 'credit'
+                        ? `wants to learn ${req.requestedSkill?.name} for 1 credit`
+                        : `wants to swap: ${req.offeredSkill?.name} ↔ ${req.requestedSkill?.name}`}
+                    </p>
                   </div>
                   <span className={`badge ${
                     req.status === 'pending' ? 'bg-amber-100 text-amber-700' :

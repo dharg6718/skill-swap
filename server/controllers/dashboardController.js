@@ -3,11 +3,13 @@ const SwapRequest = require('../models/SwapRequest');
 const Session = require('../models/Session');
 const Notification = require('../models/Notification');
 const { findMatches } = require('../services/matchService');
+const { getCreditAccount } = require('../services/creditService');
 const { successResponse } = require('../utils/apiResponse');
 
 exports.getStats = async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id).populate('skillsKnown').populate('skillsWanted');
+    const credits = await getCreditAccount(req.user.id);
     
     const skillsOffered = user.skillsKnown?.length || 0;
     const skillsWanted = user.skillsWanted?.length || 0;
@@ -150,6 +152,7 @@ exports.getStats = async (req, res, next) => {
       completedSessions,
       averageRating,
       totalReviews,
+      credits,
       recentRequests,
       upcomingSessions,
       recentNotifications,

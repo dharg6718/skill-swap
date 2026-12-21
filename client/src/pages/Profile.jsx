@@ -7,7 +7,8 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 import SkillBadge from '../components/common/SkillBadge';
 import StarRating from '../components/common/StarRating';
 import SwapRequestModal from '../components/modals/SwapRequestModal';
-import { MapPin, Calendar, Edit, MessageSquare, ShieldCheck } from 'lucide-react';
+import CreditBookingModal from '../components/modals/CreditBookingModal';
+import { MapPin, Calendar, Edit, MessageSquare, ShieldCheck, Coins } from 'lucide-react';
 import { formatDate } from '../utils/formatDate';
 
 const Profile = () => {
@@ -17,6 +18,7 @@ const Profile = () => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCreditModalOpen, setIsCreditModalOpen] = useState(false);
 
   const isOwnProfile = !id || id === currentUser._id;
   const profileId = isOwnProfile ? currentUser._id : id;
@@ -53,18 +55,27 @@ const Profile = () => {
             <div className="h-24 w-24 sm:h-32 sm:w-32 rounded-full bg-white border-4 border-white flex items-center justify-center text-4xl font-bold text-indigo-700 shadow-sm bg-indigo-50">
               {user.name.charAt(0).toUpperCase()}
             </div>
-            <div className="mt-4 sm:mt-0 flex gap-3">
+            <div className="mt-4 sm:mt-0 flex flex-wrap gap-3">
               {isOwnProfile ? (
                 <Link to="/profile/edit" className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-md font-medium hover:bg-indigo-100 transition-colors">
                   <Edit size={18} /> Edit Profile
                 </Link>
               ) : (
-                <button 
-                  onClick={() => setIsModalOpen(true)}
-                  className="flex items-center gap-2 px-6 py-2 bg-indigo-600 text-white rounded-md font-medium hover:bg-indigo-700 transition-colors shadow-sm"
-                >
-                  <MessageSquare size={18} /> Send Request
-                </button>
+                <>
+                  <button
+                    onClick={() => setIsModalOpen(true)}
+                    className="flex items-center gap-2 rounded-md bg-indigo-600 px-5 py-2 font-medium text-white shadow-sm transition-colors hover:bg-indigo-700"
+                  >
+                    <MessageSquare size={18} /> Swap Skills
+                  </button>
+                  <button
+                    onClick={() => setIsCreditModalOpen(true)}
+                    disabled={!user.skillsKnown?.length}
+                    className="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-5 py-2 font-medium text-amber-800 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Coins size={18} /> Book with 1 credit
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -159,6 +170,13 @@ const Profile = () => {
           isOpen={isModalOpen} 
           onClose={() => setIsModalOpen(false)} 
           receiver={user} 
+        />
+      )}
+      {!isOwnProfile && (
+        <CreditBookingModal
+          isOpen={isCreditModalOpen}
+          onClose={() => setIsCreditModalOpen(false)}
+          mentor={user}
         />
       )}
     </div>

@@ -19,3 +19,8 @@ export const updateSession = async (id, data) => {
   const response = await api.put(`/sessions/${id}`, data);
   return response.data;
 };
+
+export const confirmSessionCompletion = async (id) => {
+  const response = await api.post(`/sessions/${id}/confirm-completion`);
+  return response.data;
+};

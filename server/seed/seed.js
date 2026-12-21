@@ -9,6 +9,7 @@ const SwapRequest = require('../models/SwapRequest');
 const Session = require('../models/Session');
 const Review = require('../models/Review');
 const Notification = require('../models/Notification');
+const CreditTransaction = require('../models/CreditTransaction');
 const connectDB = require('../config/db');
 
 const skillsData = [
@@ -72,6 +73,7 @@ const seedData = async (isAuto = false) => {
     await Session.deleteMany();
     await Review.deleteMany();
     await Notification.deleteMany();
+    await CreditTransaction.deleteMany();
     console.log('Collections cleared.');
 
     const createdSkills = await Skill.insertMany(skillsData);
@@ -90,7 +92,8 @@ const seedData = async (isAuto = false) => {
       {
         name: 'Admin User', email: 'admin@skillswap.com', password: adminPassword, role: 'admin',
         bio: 'Platform administrator', location: 'New York',
-        skillsKnown: getRandSkills(5), skillsWanted: getRandSkills(2)
+        skillsKnown: getRandSkills(5), skillsWanted: getRandSkills(2),
+        availableCredits: 1, reservedCredits: 0, starterCreditGranted: true
       },
       ...Array.from({ length: 8 }).map((_, i) => ({
         name: `User ${i+1}`, email: `user${i+1}@skillswap.com`, password: userPassword, role: 'user',
@@ -99,12 +102,20 @@ const seedData = async (isAuto = false) => {
         skillsKnown: getRandSkills(Math.floor(Math.random() * 3) + 3),
         skillsWanted: getRandSkills(Math.floor(Math.random() * 3) + 2),
         rating: Math.floor(Math.random() * 3) + 3,
-        totalReviews: Math.floor(Math.random() * 10)
+        totalReviews: Math.floor(Math.random() * 10),
+        availableCredits: 1, reservedCredits: 0, starterCreditGranted: true
       }))
     ];
 
     const createdUsers = await User.insertMany(usersToCreate);
     console.log(`${createdUsers.length} users created.`);
+    await CreditTransaction.insertMany(createdUsers.map((user) => ({
+      user: user._id,
+      type: 'starter_grant',
+      direction: 'in',
+      amount: 1,
+      operationKey: `starter:${user._id}`
+    })));
 
     const requests = [
       { sender: createdUsers[1]._id, receiver: createdUsers[2]._id, offeredSkill: createdUsers[1].skillsKnown[0], requestedSkill: createdUsers[2].skillsKnown[0], status: 'pending', message: 'Would love to swap' },

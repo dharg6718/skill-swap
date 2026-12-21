@@ -17,6 +17,7 @@ A modern, full-stack MERN platform where users exchange knowledge and skills dir
 10. [Running the Application](#running-the-application)
 11. [How to Explain This Project in an Interview](#how-to-explain-this-project-in-an-interview)
 12. [Complete Interview Preparation Guide](#complete-interview-preparation-guide)
+13. [Skill Credits](#skill-credits)
 
 ---
 
@@ -548,3 +549,18 @@ Avoid saying that no other product has these ideas. A stronger and more credible
 - Name a real challenge and explain the design choice you made to address it.
 - Be precise about what is implemented. Do not describe a feature as real-time, production-scale, or AI-powered unless the current code and deployment support that claim.
 - If asked about a limitation, explain the next step you would take and how you would verify it.
+
+---
+
+## 13. Skill Credits
+
+Users receive one starter credit when they register. Existing accounts receive the same one-time grant through the migration below. A credit is reserved when a learner requests a credit booking, returned if the request/session is declined or cancelled, and transferred to the mentor only after both participants confirm completion after the scheduled session ends. Each credit booking is exactly 30 minutes and has no offered-skill requirement.
+
+Run the migration from the repository root for an existing database; it is safe to rerun:
+
+```bash
+cd server
+npm run migrate:starter-credits
+```
+
+New accounts receive their grant automatically. Seeded demo accounts also start with one credit. Credit balance changes use MongoDB transactions, so use MongoDB Atlas or a local MongoDB replica set. The development in-memory fallback starts a single-node replica set for this purpose.

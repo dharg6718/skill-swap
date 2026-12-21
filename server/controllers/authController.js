@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { successResponse } = require('../utils/apiResponse');
 const AppError = require('../utils/AppError');
+const { withTransaction, grantStarterCreditOnce } = require('../services/creditService');
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -18,13 +19,20 @@ exports.register = async (req, res, next) => {
       return next(new AppError('User already exists', 400));
     }
 
-    let user = await User.create({
-      name,
-      email,
-      password
+    const userId = await withTransaction(async (session) => {
+      const [createdUser] = await User.create([{
+        name,
+        email,
+        password,
+        availableCredits: 0,
+        reservedCredits: 0,
+        starterCreditGranted: false
+      }], { session });
+      await grantStarterCreditOnce(createdUser._id, session);
+      return createdUser._id;
     });
 
-    user = await User.findById(user._id).populate('skillsKnown').populate('skillsWanted').populate('verifiedSkills.skill');
+    const user = await User.findById(userId).populate('skillsKnown').populate('skillsWanted').populate('verifiedSkills.skill');
     const token = generateToken(user._id);
 
     return successResponse(res, 'User registered successfully', { user, token }, 201);

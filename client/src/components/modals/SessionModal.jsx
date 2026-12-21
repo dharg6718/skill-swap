@@ -10,6 +10,7 @@ const SessionModal = ({ isOpen, onClose, request, initialData, onSuccess }) => {
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [skillId, setSkillId] = useState('');
+  const isCreditBooking = request?.bookingType === 'credit' || initialData?.bookingType === 'credit';
 
   useEffect(() => {
     if (isOpen) {
@@ -17,14 +18,14 @@ const SessionModal = ({ isOpen, onClose, request, initialData, onSuccess }) => {
         const d = new Date(initialData.scheduledAt);
         setDate(d.toISOString().split('T')[0]);
         setTime(d.toTimeString().slice(0, 5));
-        setDuration((initialData.duration || initialData.durationMinutes || 60).toString());
+        setDuration((initialData.bookingType === 'credit' ? 30 : (initialData.duration || initialData.durationMinutes || 60)).toString());
         setMeetingLink(initialData.meetingLink || '');
         setNotes(initialData.notes || '');
         setSkillId(initialData.skill._id);
       } else if (request) {
         setDate('');
         setTime('');
-        setDuration('60');
+        setDuration(request.bookingType === 'credit' ? '30' : '60');
         setMeetingLink('');
         setNotes('');
         setSkillId(request.requestedSkill._id);
@@ -91,7 +92,7 @@ const SessionModal = ({ isOpen, onClose, request, initialData, onSuccess }) => {
               {isEdit ? 'Edit Session' : 'Schedule Session'}
             </h3>
             <form onSubmit={handleSubmit} className="space-y-4">
-              {!isEdit && request && (
+              {!isEdit && request && !isCreditBooking && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Focus Skill</label>
                   <select
@@ -102,6 +103,11 @@ const SessionModal = ({ isOpen, onClose, request, initialData, onSuccess }) => {
                     <option value={request.requestedSkill._id}>{request.requestedSkill.name}</option>
                     <option value={request.offeredSkill._id}>{request.offeredSkill.name}</option>
                   </select>
+                </div>
+              )}
+              {!isEdit && request && isCreditBooking && (
+                <div className="rounded-lg border border-amber-100 bg-amber-50 p-3 text-sm text-amber-900">
+                  Learning {request.requestedSkill.name} · 30 minutes · 1 reserved credit
                 </div>
               )}
               
@@ -135,10 +141,16 @@ const SessionModal = ({ isOpen, onClose, request, initialData, onSuccess }) => {
                   onChange={(e) => setDuration(e.target.value)}
                   className="w-full border border-gray-300 rounded-md p-2"
                 >
-                  <option value="30">30 minutes</option>
-                  <option value="60">1 hour</option>
-                  <option value="90">1.5 hours</option>
-                  <option value="120">2 hours</option>
+                  {isCreditBooking ? (
+                    <option value="30">30 minutes (1 credit)</option>
+                  ) : (
+                    <>
+                      <option value="30">30 minutes</option>
+                      <option value="60">1 hour</option>
+                      <option value="90">1.5 hours</option>
+                      <option value="120">2 hours</option>
+                    </>
+                  )}
                 </select>
               </div>
 

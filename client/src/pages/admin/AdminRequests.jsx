@@ -54,6 +54,7 @@ const AdminRequests = () => {
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sender</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Receiver</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Booking</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Offered Skill</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Requested Skill</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
@@ -65,7 +66,8 @@ const AdminRequests = () => {
                 <tr key={req._id}>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{req.sender?.name}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{req.receiver?.name}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{req.offeredSkill?.name}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{req.bookingType === 'credit' ? '1 credit' : 'Direct swap'}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{req.offeredSkill?.name || '—'}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{req.requestedSkill?.name}</td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${

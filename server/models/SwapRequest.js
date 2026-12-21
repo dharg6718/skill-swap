@@ -11,15 +11,42 @@ const swapRequestSchema = new mongoose.Schema({
     ref: 'User',
     required: true
   },
+  session: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Session'
+  },
+  bookingType: {
+    type: String,
+    enum: ['direct_swap', 'credit'],
+    default: 'direct_swap'
+  },
   offeredSkill: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Skill',
-    required: true
+    required: function() {
+      return this.bookingType !== 'credit';
+    }
   },
   requestedSkill: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Skill',
     required: true
+  },
+  duration: {
+    type: Number,
+    min: 30,
+    max: 30,
+    required: function() {
+      return this.bookingType === 'credit';
+    }
+  },
+  creditCost: {
+    type: Number,
+    min: 1,
+    max: 1,
+    required: function() {
+      return this.bookingType === 'credit';
+    }
   },
   message: {
     type: String,
