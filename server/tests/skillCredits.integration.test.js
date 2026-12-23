@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 const { MongoMemoryReplSet } = require('mongodb-memory-server');
 
 process.env.JWT_SECRET = 'skill-credits-test-secret';
-const { app } = require('../server');
+const app = require('../server');
 const User = require('../models/User');
 const Skill = require('../models/Skill');
 const SwapRequest = require('../models/SwapRequest');

@@ -52,6 +52,15 @@ app.use(cors({
   credentials: true
 }));
 
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Logging
 if (process.env.NODE_ENV !== 'production') {
   app.use(morgan('dev'));
@@ -97,4 +106,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, connectDB };
+module.exports = app;
