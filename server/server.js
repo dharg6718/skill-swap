@@ -37,6 +37,7 @@ app.use(helmet());
 // Enable CORS for the browser client and Capacitor's Android WebView.
 const allowedOrigins = [
   process.env.CLIENT_URL,
+  'https://skill-swap-client-ee5n.vercel.app',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'capacitor://localhost',
